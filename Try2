@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<style>
+  body { 
+    margin: 0; height: 100vh; display: flex; flex-direction: column; 
+    align-items: center; justify-content: center; font-family: 'Segoe UI', sans-serif;
+    background: #050505; color: white; overflow: hidden;
+  }
+  #rank { color: #00d4ff; font-weight: bold; letter-spacing: 2px; margin-bottom: 10px; text-shadow: 0 0 10px #00d4ff; }
+  
+  /* The Glass Jar */
+  .jar-container {
+    width: 160px; height: 220px;
+    border: 4px solid rgba(255,255,255,0.1);
+    border-radius: 20px 20px 60px 60px;
+    position: relative;
+    background: rgba(255,255,255,0.05);
+    box-shadow: inset 0 0 20px rgba(255,255,255,0.1), 0 10px 30px rgba(0,0,0,0.5);
+    overflow: hidden; margin-bottom: 20px;
+  }
+  
+  /* The Glowing Liquid */
+  #liquid {
+    position: absolute; bottom: 0; width: 100%; height: 0%;
+    background: linear-gradient(180deg, #00fbff 0%, #0072ff 100%);
+    transition: height 1s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 -5px 20px #00fbff;
+  }
+
+  /* Bubble Animation */
+  .bubble {
+    position: absolute; background: rgba(255,255,255,0.3);
+    border-radius: 50%; bottom: 0; animation: float 3s infinite;
+  }
+
+  @keyframes float {
+    0% { transform: translateY(0); opacity: 1; }
+    100% { transform: translateY(-150px); opacity: 0; }
+  }
+
+  #stats { font-size: 2.5rem; font-weight: 800; margin: 0; }
+  #remain { color: #666; font-size: 0.9rem; margin-bottom: 20px; }
+
+  .input-group { display: flex; gap: 10px; width: 85%; }
+  input { 
+    flex: 1; background: #1a1a1a; border: 1px solid #333; 
+    color: white; padding: 15px; border-radius: 12px; font-size: 1.2rem;
+  }
+  button { 
+    background: #00d4ff; color: black; border: none; 
+    padding: 0 25px; border-radius: 12px; font-weight: bold; 
+  }
+</style>
+</head>
+<body onload="load()">
+
+  <div id="rank">LEVEL 1: THE START</div>
+  
+  <div class="jar-container">
+    <div id="liquid"></div>
+  </div>
+
+  <div id="stats">$0.00</div>
+  <div id="remain">$220.00 to go</div>
+
+  <div class="input-group">
+    <input type="number" id="amt" placeholder="$" inputmode="decimal">
+    <button onclick="add()">ADD</button>
+  </div>
+
+<script>
+  let total = 0;
+  const goal = 220;
+  const stages = ["VOID","STORM","SPROUT","GROWTH","LUCK","BASE","HEAT","HOUSE","HOME","OFFICE","BUILD","PALACE","FLIGHT","CITY","POWER","LAUNCH","ORBIT","GALAXY","COSMOS","KING"];
+
+  function load() {
+    const saved = localStorage.getItem('jarVal');
+    if(saved) { total = parseFloat(saved); refresh(); }
+  }
+
+  function add() {
+    const v = parseFloat(document.getElementById('amt').value);
+    if(isNaN(v)) return;
+    total += v;
+    if(total > goal) total = goal;
+    localStorage.setItem('jarVal', total);
+    refresh();
+    document.getElementById('amt').value = "";
+    makeBubbles();
+  }
+
+  function refresh() {
+    const perc = (total / goal) * 100;
+    document.getElementById('liquid').style.height = perc + "%";
+    document.getElementById('stats').innerText = "$" + total.toFixed(2);
+    document.getElementById('remain').innerText = "$" + (goal - total).toFixed(2) + " to go";
+    
+    let stageIdx = Math.floor((total/goal) * 19);
+    document.getElementById('rank').innerText = "LEVEL " + (stageIdx + 1) + ": " + stages[stageIdx];
+  }
+
+  function makeBubbles() {
+    for(let i=0; i<5; i++) {
+      let b = document.createElement('div');
+      b.className = 'bubble';
+      let size = Math.random() * 10 + 5;
+      b.style.width = size + 'px'; b.style.height = size + 'px';
+      b.style.left = Math.random() * 100 + '%';
+      document.getElementById('liquid').appendChild(b);
+      setTimeout(() => b.remove(), 3000);
+    }
+  }
+</script>
+</body>
+</html>
